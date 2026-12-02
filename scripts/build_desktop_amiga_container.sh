@@ -92,6 +92,12 @@ case "$target" in
       # would be needed otherwise - and SDL's own iconv, wcslen and wcscmp).
       test -f "$work/sources/sdl-src/SDL2_static.c"
       cp -R "$work/sources/sdl-src" "$work/sdl-src"
+      # Wena never opens an audio device. The cross SDKs need not carry the
+      # optional AHI headers, so register only the dummy audio backend.
+      config="$work/sdl-src/include/SDL_config_aros.h"
+      sed 's/^#define SDL_AUDIO_DRIVER_AHI 1$/#define SDL_AUDIO_DRIVER_AHI 0/' "$config" > "$config.tmp"
+      mv "$config.tmp" "$config"
+
       # The static library SDL2_static of AROS's SDL2/main/mmakefile.src:
       # its FILES, SDL2AROSCOREFILES and SDL2AROSHWFILES, less render/opengl
       # and SDL_arosopengl, plus SDL2_static.c (-DSDL2_AROS_STATIC).
@@ -126,7 +132,7 @@ case "$target" in
         video/aros/SDL_aroskeyboard video/aros/SDL_arosmessagebox video/aros/SDL_arosmodes
         video/aros/SDL_arosmouse video/aros/SDL_arosshape video/aros/SDL_arosvideo
         video/aros/SDL_aroswindow
-        audio/dummy/SDL_dummyaudio audio/ahi/SDL_ahi_audio haptic/dummy/SDL_syshaptic
+        audio/dummy/SDL_dummyaudio haptic/dummy/SDL_syshaptic
         joystick/aros/SDL_sysjoystick power/aros/SDL_syspower sensor/dummy/SDL_dummysensor"
       for file in SDL2_static $(printf 'src/%s ' $sdl_files); do
         $cc -std=gnu99 -O2 -DSDL2_AROS_STATIC -D_GNU_SOURCE=1 -DADATE=\"13.09.2026\" \
