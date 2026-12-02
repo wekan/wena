@@ -288,7 +288,19 @@ int wena_sqlite_workspace_create(const char *path,
             if (close(descriptor) != 0) ok = 0;
         }
     }
-#if defined(__ANDROID__)
+#if defined(__HAIKU__)
+    /* BFS does not implement hard links. Reserve the destination exclusively
+     * only after staging and verification, then rename over our reservation.
+     * Another workspace creator or a pre-existing file wins the O_EXCL check. */
+    if (ok) {
+        descriptor = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
+        if (descriptor < 0) ok = 0;
+        else {
+            ok = close(descriptor) == 0 && rename(staging, path) == 0;
+            if (!ok) (void)unlink(path);
+        }
+    }
+#elif defined(__ANDROID__)
     /* Android's SELinux policy refuses hard links in an app's data (EACCES),
      * and renameat2's no-replace is not in every Android's seccomp filter.
      * Only this app can write its private folder, and its one activity is
