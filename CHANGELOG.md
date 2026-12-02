@@ -1,6 +1,18 @@
 # Upcoming Wena release
 
 <details>
+<summary>Fix AROS and Haiku release builds</summary>
+
+- The AROS desktop compiles SDL without the unused AHI backend, whose headers
+  are missing in the 32-bit cross SDK.
+- On Haiku, workspace creation reserves the destination and renames a verified
+  SQLite file into place. BFS has no hard links.
+
+Thanks to xet7.
+
+</details>
+
+<details>
 <summary>The release workflows use the GitHub Actions that run on Node.js 24</summary>
 
 - `actions/checkout` v4 → v7, `actions/upload-artifact` v4 → v7,
