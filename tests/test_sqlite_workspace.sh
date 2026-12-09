@@ -8,11 +8,13 @@ python3 "$root_dir/scripts/embed_test_files.py" "$test_dir/wena_test_files.h" "$
 run_workspace_test() {
   profile=$1
   shift
-  cc "$@" -std=c89 -pedantic-errors -Wall -Wextra -Werror -I"$test_dir" "$root_dir/tests/support/test_files.c" \
+  # Accept the same SQLite flags as the desktop build. Apple's system SQLite
+  # does not support the auto-extension API used to inject a test failure.
+  cc "$@" -std=c89 -pedantic-errors -Wall -Wextra -Werror ${WENA_SQLITE_CFLAGS:-} -I"$test_dir" "$root_dir/tests/support/test_files.c" \
     "$root_dir/tests/sqlite_workspace_test.c" \
     "$root_dir/server/sqlite_workspace.c" "$root_dir/server/sqlite_storage.c" \
     "$root_dir/models/model.c" \
-    "$root_dir/server/sha256.c" -lsqlite3 -o "$test_dir/test"
+    "$root_dir/server/sha256.c" ${WENA_SQLITE_LIBS:--lsqlite3} -o "$test_dir/test"
   mkdir "$test_dir/$profile"
   "$test_dir/test" "$root_dir/server/migrations/001_initial.sql" "$test_dir/$profile"
 }

@@ -8,6 +8,9 @@
   definition on the host before the minimal compiler container runs.
 - On Haiku, workspace creation reserves the destination and renames a verified
   SQLite file into place. BFS has no hard links.
+- The workspace test accepts the desktop build's SQLite flags. It ran the
+  POSIX and Haiku code paths on macOS with a SQLite library that supports
+  the test's failure injection.
 
 Thanks to xet7.
 
