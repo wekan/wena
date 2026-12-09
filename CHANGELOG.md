@@ -1,6 +1,19 @@
 # Upcoming Wena release
 
 <details>
+<summary>Verify the ARMv5 and MIPS64LE desktop release builds</summary>
+
+- The release build script produced both Linux executables in their
+  architecture-specific Debian images. Both passed headless smoke tests.
+- ARMv5 also passed with X11 in its build container. MIPS64LE passed with
+  the software renderer against native Xvfb with GLX disabled. Xvfb itself
+  crashed when run under MIPS64LE emulation on this host.
+
+Thanks to xet7.
+
+</details>
+
+<details>
 <summary>Fix AROS and Haiku release builds</summary>
 
 - The AROS desktop compiles SDL without the unused AHI backend, whose headers
