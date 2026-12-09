@@ -92,11 +92,6 @@ case "$target" in
       # would be needed otherwise - and SDL's own iconv, wcslen and wcscmp).
       test -f "$work/sources/sdl-src/SDL2_static.c"
       cp -R "$work/sources/sdl-src" "$work/sdl-src"
-      # Wena never opens an audio device. The cross SDKs need not carry the
-      # optional AHI headers, so register only the dummy audio backend.
-      config="$work/sdl-src/include/SDL_config_aros.h"
-      sed 's/^#define SDL_AUDIO_DRIVER_AHI 1$/#define SDL_AUDIO_DRIVER_AHI 0/' "$config" > "$config.tmp"
-      mv "$config.tmp" "$config"
 
       # The static library SDL2_static of AROS's SDL2/main/mmakefile.src:
       # its FILES, SDL2AROSCOREFILES and SDL2AROSHWFILES, less render/opengl

@@ -36,6 +36,11 @@ def main():
         assert tool not in aros, tool
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as temp:
         temp = Path(temp)
+        # Exercise the AHI edit even without the pinned source archives.
+        config_path = temp / "SDL_config_aros.h"
+        config_path.write_text("#define SDL_AUDIO_DRIVER_AHI 1\n#define SDL_AUDIO_DRIVER_DUMMY 1\n", encoding="utf-8")
+        assert prepare.drop_lines(config_path, prepare.CONFIG_DROPS) == 1
+        assert config_path.read_text(encoding="utf-8") == "#define SDL_AUDIO_DRIVER_DUMMY 1\n"
         # Negative: an archive that is not in the cache stops it.
         try:
             prepare.main(["aros-i386", str(temp / "empty"), str(temp / "out")])
@@ -56,6 +61,7 @@ def main():
         source = temp / "aros-arm64" / "sdl-src"
         config = (source / "include" / "SDL_config_aros.h").read_text(encoding="utf-8")
         assert "#define SDL_VIDEO_OPENGL " not in config and "#define HAVE_ICONV " not in config
+        assert "#define SDL_AUDIO_DRIVER_AHI " not in config
         assert "#define SDL_VIDEO_DRIVER_AROS" in config or "AROS" in config
         video = (source / "src" / "video" / "aros" / "SDL_arosvideo.c").read_text(encoding="utf-8")
         assert "= AROS_GL_" not in video

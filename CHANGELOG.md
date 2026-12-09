@@ -4,7 +4,8 @@
 <summary>Fix AROS and Haiku release builds</summary>
 
 - The AROS desktop compiles SDL without the unused AHI backend, whose headers
-  are missing in the 32-bit cross SDK.
+  are missing in the 32-bit cross SDK. Source preparation removes the AHI
+  definition on the host before the minimal compiler container runs.
 - On Haiku, workspace creation reserves the destination and renames a verified
   SQLite file into place. BFS has no hard links.
 

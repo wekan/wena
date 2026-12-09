@@ -9,7 +9,7 @@ The pinned archives are already fetched and checked in CACHE_DIR
   sqlite3.c, sqlite3.h   from the SQLite amalgamation, for every target;
   sdl-src/               for the AROS targets: SDL2 2.32.10 with AROS's port
                          applied (its diff, SDL2_static.c and SDL2_intern.h)
-                         and Wena's edits - no OpenGL, no system iconv, SDL's
+                         and Wena's edits - no OpenGL or AHI, no system iconv, SDL's
                          own wcslen/wcscmp.
 
 The AROS cross-compiler images (midwan/aros-compiler) carry the compiler and
@@ -32,7 +32,7 @@ AROS_TARGETS = ("aros-amd64", "aros-i386", "aros-arm64")
 # Lines dropped from SDL's AROS configuration and its video driver.
 CONFIG_DROPS = ("#define SDL_VIDEO_RENDER_OGL ", "#define SDL_VIDEO_OPENGL ", "#define SDL_VIDEO_OPENGL_AGL ",
                 "#define HAVE_ICONV ", "#define HAVE_ICONV_H ", "#define SDL_USE_LIBICONV ",
-                "#define HAVE_WCSLEN ", "#define HAVE_WCSCMP ")
+                "#define HAVE_WCSLEN ", "#define HAVE_WCSCMP ", "#define SDL_AUDIO_DRIVER_AHI ")
 VIDEO_DROP = "device->GL_"
 
 
@@ -85,6 +85,7 @@ def sdl(cache, out):
     shutil.copyfile(cached("sdl2-aros-intern", cache), source / "SDL2_intern.h")
     # No OpenGL: Wena draws with SDL's software renderer, and AROS's libGL.a
     # would tie the executable to gl.library; the driver's GL hooks stay NULL.
+    # Wena never opens an audio device, and some AROS SDKs lack AHI headers.
     # The SDK has no libiconv and no wcslen/wcscmp; SDL has its own of each.
     if drop_lines(source / "include" / "SDL_config_aros.h", CONFIG_DROPS) == 0:
         raise SystemExit("SDL_config_aros.h has none of the lines Wena drops: the port changed")
