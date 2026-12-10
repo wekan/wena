@@ -286,6 +286,9 @@ def test_release():
                     return Completed(auth)
                 if command[:3] == ["gh", "release", "list"]:
                     return Completed(0, published)
+                if len(command) == 3 and command[1].endswith("/stop-builds.sh"):
+                    assert command[-1] == "--wait"
+                    return Completed(0)
                 if command[:3] == ["gh", "workflow", "run"]:
                     return Completed(results.pop(0) if results else 0)
                 if command[3:4] == ["push"]:
@@ -293,7 +296,7 @@ def test_release():
                 return subprocess.run(command, capture_output=True)
 
             errors = io.StringIO()
-            with patch.object(wena.shutil, "which", lambda name: "/bin/gh" if gh else None), \
+            with patch.object(wena.shutil, "which", lambda name: "/bin/" + name if gh else None), \
                     patch.object(wena, "git_output", lambda *a, root=None: answers[a[0]]), \
                     patch.object(sys, "stderr", errors), redirect_stdout(io.StringIO()):
                 status = wena.release(mode, root, run, sleeps.append, "2026-10-03")

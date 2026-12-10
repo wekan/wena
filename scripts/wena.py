@@ -319,6 +319,13 @@ def release(mode="next", root=ROOT, run=subprocess.run, sleep=None, today=None):
     if run(["git", "-C", str(root), "push", "origin", branch]).returncode != 0:
         print(f"Push failed; nothing was started. Push {branch} and rerun.", file=sys.stderr)
         return 1
+    shell = shutil.which("bash")
+    if not shell:
+        print("Release cancellation requires Git Bash or a compatible shell.", file=sys.stderr)
+        return 1
+    cancelled = run([shell, str(Path(root) / "scripts/stop-builds.sh"), "--wait"], cwd=root)
+    if cancelled.returncode != 0:
+        return cancelled.returncode
     for attempt in range(1, 4):
         if run(workflow).returncode == 0:
             print(f"Started {name}. Follow it at https://github.com/{repository}/actions", flush=True)
