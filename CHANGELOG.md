@@ -1,6 +1,14 @@
 # Upcoming Wena release
 
 <details>
+<summary><a href="https://github.com/wekan/wena/commit/6016be001a5aa1eff8459703bc2bc614e9ed8430">Replace duplicate release builds and stop active builds</a>. Thanks to xet7.</summary>
+
+Release runs replace older runs for the same release. The build menu
+can cancel active build workflows in this repository.
+
+</details>
+
+<details>
 <summary>Verify the ARMv5 and MIPS64LE desktop release builds</summary>
 
 - The release build script produced both Linux executables in their
