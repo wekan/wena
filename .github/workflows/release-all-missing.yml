@@ -31,7 +31,7 @@ permissions:
 # group would have it wait for itself.
 concurrency:
   group: wena-release-all-missing-${{ inputs.version || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   missing:

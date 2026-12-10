@@ -55,7 +55,7 @@ permissions:
 
 concurrency:
   group: wena-release-all-${{ inputs.version || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   prepare:

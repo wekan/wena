@@ -267,6 +267,12 @@ def release(mode="next", root=ROOT, run=subprocess.run, sleep=None, today=None):
              build failed - and attaches each as it is built."""
     import time
     sleep = sleep or time.sleep
+    if mode == "stop":
+        shell = shutil.which("bash") or shutil.which("sh")
+        if not shell:
+            print("Stopping builds requires Git Bash or a compatible shell.", file=sys.stderr)
+            return 1
+        return run([shell, str(Path(root) / "scripts/stop-builds.sh")], cwd=root).returncode
     if mode not in ("next", "missing"):
         print(f"unknown release mode: {mode} (next or missing)", file=sys.stderr)
         return 2
@@ -329,11 +335,12 @@ def release(mode="next", root=ROOT, run=subprocess.run, sleep=None, today=None):
 def release_menu():
     answer = choose("Release (GitHub builds an executable for every platform)", [
         ("n", "Release next version: number Upcoming, commit, push, build and publish"),
-        ("m", "Build missing files for the newest release"),
+        ("m", "Release All Missing: build missing files for the newest release"),
+        ("s", "Stop all builds in GitHub Actions"),
         ("b", "Back")])
     if answer == "b":
         return
-    result = release("next" if answer == "n" else "missing")
+    result = release({"n": "next", "m": "missing", "s": "stop"}[answer])
     if result:
         print(f"Release did not start (exit code {result}).")
 
@@ -721,7 +728,7 @@ def menu():
 
 
 def usage():
-    print("Usage: wena.py --list | build host|all|desktop|desktop-package|TARGET | install host|all|desktop|TARGET | run [ARGS...] | release [next|missing] | tests --list|all|SUITE | server status | tools targets | menu", file=sys.stderr)
+    print("Usage: wena.py --list | build host|all|desktop|desktop-package|TARGET | install host|all|desktop|TARGET | run [ARGS...] | release [next|missing|stop] | tests --list|all|SUITE | server status | tools targets | menu", file=sys.stderr)
     return 2
 
 
