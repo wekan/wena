@@ -1,6 +1,16 @@
 # Upcoming Wena release
 
 <details>
+<summary><a href="https://github.com/wekan/wena/commit/6e3e31c37d934478c16eb5fe933853a505db34ed">Enable SQLite workspace creation on Haiku</a>. Thanks to xet7.</summary>
+
+Haiku's C89 compiler defines `__HAIKU__` and selected the workspace stub.
+Include Haiku in the POSIX implementation so it uses the reservation and
+rename path on BFS. The native workspace suite passed, including rollback,
+concurrent creation and preserving an existing workspace.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wena/commit/4540d52995bf9fd59ed795f5338600a6fe2c93ab">Fix the AROS i386 desktop link</a>. Thanks to xet7.</summary>
 
 Disable the SDL native menu action for the unavailable AHI audio backend and
