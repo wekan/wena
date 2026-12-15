@@ -1,6 +1,16 @@
 # Upcoming Wena release
 
 <details>
+<summary><a href="https://github.com/wekan/wena/commit/9767f8d6feb7a291723de5091b270a0aa92cb72a">Start the native AROS desktop and software renderer</a>. Thanks to xet7.</summary>
+
+Query the ABIv0 bitmap for its pixel format, register SDL's software
+renderer, and show the AROS smoke-test window so Intuition creates its
+framebuffer. The packaged i386 build passed both workspace creation and
+reopening in the AROS 20250313-1 VM.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wena/commit/6e3e31c37d934478c16eb5fe933853a505db34ed">Enable SQLite workspace creation on Haiku</a>. Thanks to xet7.</summary>
 
 Haiku's C89 compiler defines `__HAIKU__` and selected the workspace stub.
