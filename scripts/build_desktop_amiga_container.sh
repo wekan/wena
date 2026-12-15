@@ -84,7 +84,10 @@ case "$target" in
     test -f "$sdl_libs"
     ;;
   aros-amd64|aros-i386|aros-arm64)
-    if [ ! -f "$work/sdl/libSDL2.a" ]; then
+    if [ ! -f "$work/sdl/libSDL2.a" ] ||
+       ! cmp -s "$work/sources/sdl-src/include/SDL_config_aros.h" "$work/sdl-src/include/SDL_config_aros.h" ||
+       ! cmp -s "$work/sources/sdl-src/src/video/aros/SDL_arosevents.c" "$work/sdl-src/src/video/aros/SDL_arosevents.c" ||
+       ! cmp -s "$work/sources/sdl-src/src/video/aros/SDL_aroswindow.c" "$work/sdl-src/src/video/aros/SDL_aroswindow.c"; then
       rm -rf "$work/sdl-src" "$work/sdl"
       mkdir -p "$work/sdl/obj"
       # AROS's SDL2 port applied on the host (scripts/prepare_amiga_sources.py:

@@ -65,7 +65,14 @@ def drop_lines(path, starts=(), contains=None):
     return len(lines) - len(kept)
 
 
-def sdl(cache, out):
+def replace_sdl_text(path, old, new):
+    text = path.read_text(encoding="utf-8", errors="surrogateescape")
+    if text.count(old) != 1:
+        raise SystemExit(f"{path.name} no longer contains the expected SDL fragment")
+    path.write_text(text.replace(old, new), encoding="utf-8", errors="surrogateescape")
+
+
+def sdl(cache, out, target):
     source = out / "sdl-src"
     if source.exists():
         shutil.rmtree(source)
@@ -91,6 +98,17 @@ def sdl(cache, out):
         raise SystemExit("SDL_config_aros.h has none of the lines Wena drops: the port changed")
     if drop_lines(source / "src" / "video" / "aros" / "SDL_arosvideo.c", contains=VIDEO_DROP) == 0:
         raise SystemExit("SDL_arosvideo.c has no GL hooks to drop: the port changed")
+    # Keep the menu index stable for the driver's other menu commands.
+    video = source / "src" / "video" / "aros"
+    replace_sdl_text(video / "SDL_arosevents.c", "                    AHI_Mute(item->Flags & CHECKED);\n", "")
+    replace_sdl_text(video / "SDL_aroswindow.c",
+                     '"M", (CHECKIT | MENUTOGGLE), 0, (APTR)MID_MUTE',
+                     '"M", NM_ITEMDISABLED, 0, (APTR)MID_MUTE')
+    if target == "aros-i386":
+        # SDL's x86 spinlock fallback works on i386. The SDK has no helpers
+        # for GCC's compare-and-swap and fetch-and-add builtins on that CPU.
+        if drop_lines(source / "include" / "SDL_config_aros.h", ("#define HAVE_GCC_ATOMICS ",)) != 1:
+            raise SystemExit("SDL_config_aros.h has no i386 atomic define to drop")
 
 
 def main(argv):
@@ -101,7 +119,7 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     sqlite(cache, out)
     if target in AROS_TARGETS:
-        sdl(cache, out)
+        sdl(cache, out, target)
     print(out)
     return 0
 

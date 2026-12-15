@@ -53,15 +53,22 @@ def main():
                 or not shutil.which("patch"):
             print("skipped preparing: the pinned archives are not in .tools/cache")
             return
-        for target in ("amigaos-m68k", "aros-arm64"):
+        for target in ("amigaos-m68k", "aros-arm64", "aros-i386"):
             out = temp / target
             assert prepare.main([target, str(CACHE), str(out)]) == 0
             assert (out / "sqlite3.c").stat().st_size > 1000000 and (out / "sqlite3.h").is_file()
-            assert (out / "sdl-src").exists() == (target == "aros-arm64"), target
+            assert (out / "sdl-src").exists() == (target in prepare.AROS_TARGETS), target
         source = temp / "aros-arm64" / "sdl-src"
         config = (source / "include" / "SDL_config_aros.h").read_text(encoding="utf-8")
         assert "#define SDL_VIDEO_OPENGL " not in config and "#define HAVE_ICONV " not in config
         assert "#define SDL_AUDIO_DRIVER_AHI " not in config
+        assert "#define HAVE_GCC_ATOMICS " in config
+        i386 = temp / "aros-i386" / "sdl-src"
+        assert "#define HAVE_GCC_ATOMICS " not in (i386 / "include" / "SDL_config_aros.h").read_text()
+        for root in (source, i386):
+            video_dir = root / "src" / "video" / "aros"
+            assert "AHI_Mute(item->Flags" not in (video_dir / "SDL_arosevents.c").read_text()
+            assert '"M", NM_ITEMDISABLED, 0, (APTR)MID_MUTE' in (video_dir / "SDL_aroswindow.c").read_text()
         assert "#define SDL_VIDEO_DRIVER_AROS" in config or "AROS" in config
         video = (source / "src" / "video" / "aros" / "SDL_arosvideo.c").read_text(encoding="utf-8")
         assert "= AROS_GL_" not in video
@@ -73,7 +80,7 @@ def main():
         drop_lines = prepare.drop_lines
         prepare.drop_lines = lambda path, starts=(), contains=None: 0
         try:
-            prepare.sdl(CACHE, temp / "changed")
+            prepare.sdl(CACHE, temp / "changed", "aros-arm64")
         except SystemExit as stop:
             assert "the port changed" in str(stop)
         else:
