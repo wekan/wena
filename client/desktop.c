@@ -1669,6 +1669,7 @@ int DESKTOP_MAIN(int argc, char **argv)
     WenaDesktopEditors editors;
     WenaDesktopPanel opened_panel;
     SDL_Window *window;
+    Uint32 window_flags;
     SDL_Cursor *resize_cursor, *arrow_cursor;
     int resize_cursor_shown;
     WenaSwimlaneResize swimlane_resize;
@@ -2203,9 +2204,15 @@ board_session:
         if (SDL_GetDesktopDisplayMode(0, &mode) == 0)
             wena_debug_log("display %dx%d, %d bits per pixel", mode.w, mode.h, (int)SDL_BITSPERPIXEL(mode.format));
     }
+    window_flags = SDL_WINDOW_RESIZABLE | DESKTOP_WINDOW_FLAGS;
+#if defined(__AROS__)
+    /* AROS creates the native framebuffer when it shows the window. */
+    window_flags |= SDL_WINDOW_SHOWN;
+#else
+    window_flags |= smoke && !DESKTOP_MOBILE ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN;
+#endif
     window = SDL_CreateWindow("WeKan Native", SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED, DESKTOP_WIDTH, DESKTOP_HEIGHT, DESKTOP_RESIZABLE | DESKTOP_WINDOW_FLAGS |
-        (smoke && !DESKTOP_MOBILE ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN));
+        SDL_WINDOWPOS_CENTERED, DESKTOP_WIDTH, DESKTOP_HEIGHT, window_flags);
     if (window == NULL) {
         desktop_log_video_failure(DESKTOP_AGA ? "SDL_CreateWindow 640x512" : "SDL_CreateWindow 1024x720");
         DESKTOP_FAIL();

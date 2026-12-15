@@ -65,7 +65,11 @@ def main():
         assert "#define HAVE_GCC_ATOMICS " in config
         i386 = temp / "aros-i386" / "sdl-src"
         assert "#define HAVE_GCC_ATOMICS " not in (i386 / "include" / "SDL_config_aros.h").read_text()
+        modes = Path("src/video/aros/SDL_arosmodes.c")
+        assert "GetCyberMapAttr(s->RastPort.BitMap, CYBRMATTR_PIXFMT)" in (i386 / modes).read_text()
+        assert "GetCyberMapAttr(s->RastPort.BitMap, CYBRMATTR_PIXFMT)" not in (source / modes).read_text()
         for root in (source, i386):
+            assert "#define SDL_VIDEO_RENDER_SW 1" in (root / "include" / "SDL_config_aros.h").read_text()
             video_dir = root / "src" / "video" / "aros"
             assert "AHI_Mute(item->Flags" not in (video_dir / "SDL_arosevents.c").read_text()
             assert '"M", NM_ITEMDISABLED, 0, (APTR)MID_MUTE' in (video_dir / "SDL_aroswindow.c").read_text()

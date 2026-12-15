@@ -94,8 +94,12 @@ def sdl(cache, out, target):
     # would tie the executable to gl.library; the driver's GL hooks stay NULL.
     # Wena never opens an audio device, and some AROS SDKs lack AHI headers.
     # The SDK has no libiconv and no wcslen/wcscmp; SDL has its own of each.
-    if drop_lines(source / "include" / "SDL_config_aros.h", CONFIG_DROPS) == 0:
+    config = source / "include" / "SDL_config_aros.h"
+    if drop_lines(config, CONFIG_DROPS) == 0:
         raise SystemExit("SDL_config_aros.h has none of the lines Wena drops: the port changed")
+    # Compiling SDL_render_sw.c alone does not register its renderer.
+    replace_sdl_text(config, "/* #undef SDL_RENDER_DISABLED */",
+                     "/* #undef SDL_RENDER_DISABLED */\n#define SDL_VIDEO_RENDER_SW 1")
     if drop_lines(source / "src" / "video" / "aros" / "SDL_arosvideo.c", contains=VIDEO_DROP) == 0:
         raise SystemExit("SDL_arosvideo.c has no GL hooks to drop: the port changed")
     # Keep the menu index stable for the driver's other menu commands.
@@ -107,8 +111,15 @@ def sdl(cache, out, target):
     if target == "aros-i386":
         # SDL's x86 spinlock fallback works on i386. The SDK has no helpers
         # for GCC's compare-and-swap and fetch-and-add builtins on that CPU.
-        if drop_lines(source / "include" / "SDL_config_aros.h", ("#define HAVE_GCC_ATOMICS ",)) != 1:
+        if drop_lines(config, ("#define HAVE_GCC_ATOMICS ",)) != 1:
             raise SystemExit("SDL_config_aros.h has no i386 atomic define to drop")
+        # Query the bitmap directly. The screen's SA_PixelFormat getter can
+        # stall in Intuition on the ABIv0 native display driver.
+        modes = video / "SDL_arosmodes.c"
+        replace_sdl_text(modes, "extern struct Library *GfxBase;",
+                         "extern struct Library *GfxBase;\nextern struct Library *CyberGfxBase;")
+        replace_sdl_text(modes, "getv(s, SA_PixelFormat), SDL_PIXELFORMAT_RGBA8888",
+                         "GetCyberMapAttr(s->RastPort.BitMap, CYBRMATTR_PIXFMT), SDL_PIXELFORMAT_RGBA8888")
 
 
 def main(argv):

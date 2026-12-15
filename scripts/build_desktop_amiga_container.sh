@@ -87,6 +87,7 @@ case "$target" in
     if [ ! -f "$work/sdl/libSDL2.a" ] ||
        ! cmp -s "$work/sources/sdl-src/include/SDL_config_aros.h" "$work/sdl-src/include/SDL_config_aros.h" ||
        ! cmp -s "$work/sources/sdl-src/src/video/aros/SDL_arosevents.c" "$work/sdl-src/src/video/aros/SDL_arosevents.c" ||
+       ! cmp -s "$work/sources/sdl-src/src/video/aros/SDL_arosmodes.c" "$work/sdl-src/src/video/aros/SDL_arosmodes.c" ||
        ! cmp -s "$work/sources/sdl-src/src/video/aros/SDL_aroswindow.c" "$work/sdl-src/src/video/aros/SDL_aroswindow.c"; then
       rm -rf "$work/sdl-src" "$work/sdl"
       mkdir -p "$work/sdl/obj"
