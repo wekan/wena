@@ -19,5 +19,6 @@ run_workspace_test() {
   "$test_dir/test" "$root_dir/server/migrations/001_initial.sql" "$test_dir/$profile"
 }
 run_workspace_test posix
-# Linux can exercise the reservation and rename path without a BFS volume.
-run_workspace_test haiku -D__HAIKU__
+# Exercise Haiku's reservation and rename path without requiring a BFS volume.
+# Haiku's compiler defines __HAIKU__ but does not define __unix__ in C89 mode.
+run_workspace_test haiku -D__HAIKU__ -U__unix__

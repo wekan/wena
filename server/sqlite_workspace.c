@@ -1,4 +1,4 @@
-#if defined(__unix__) || defined(__APPLE__)
+#if defined(__unix__) || defined(__APPLE__) || defined(__HAIKU__)
 #define _POSIX_C_SOURCE 200809L
 #endif
 /* macOS declares mkdtemp only with its own extensions visible. */
@@ -9,7 +9,7 @@
 #include "sqlite_storage.h"
 #include "../models/model.h"
 
-#if defined(__unix__) || defined(__APPLE__) || defined(_WIN32) || \
+#if defined(__unix__) || defined(__APPLE__) || defined(__HAIKU__) || defined(_WIN32) || \
     defined(__amigaos__) || defined(__AROS__)
 #if defined(_WIN32)
 #include <windows.h>
