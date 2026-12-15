@@ -1,6 +1,16 @@
 # Upcoming Wena release
 
 <details>
+<summary><a href="https://github.com/wekan/wena/commit/4540d52995bf9fd59ed795f5338600a6fe2c93ab">Fix the AROS i386 desktop link</a>. Thanks to xet7.</summary>
+
+Disable the SDL native menu action for the unavailable AHI audio backend and
+use SDL's i386-compatible atomic fallback. The pinned cross-toolchain built
+the desktop executable and the release checker confirmed that it has no
+external library dependencies.
+
+</details>
+
+<details>
 <summary><a href="https://github.com/wekan/wena/commit/cb9695a08084e2941e62ee034e5fea2abd3e94f5">Stop active builds before dispatching a release</a>. Thanks to xet7.</summary>
 
 Release All and Release All Missing wait for active builds to stop before
